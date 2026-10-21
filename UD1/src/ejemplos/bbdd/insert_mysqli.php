@@ -1,8 +1,7 @@
 <?php
 
 function getConexion(){
-    $DSN ="";
-    $conexion = new PDO();
+    $conexion = new mysqli("db", "usuarioBD", "abc123", "mi_base_de_datos". 3306);
     if ($conexion->connect_error){
         echo "Error de conexión";
         die();
