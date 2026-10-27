@@ -18,20 +18,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     //No hay trim porque el espacio puede ser parte de la contraseña
     $password = $_POST["password"];
 
-    //El strlen sirve para contar los caracteres
-    if ($nombre == "" || strlen($nombre) > 60) 
-
-    //Las comprobaciones si la variable está vacia o si se pasa de caracteres
-    if ($apellido1 == "" || strlen($apellido1) > 100) 
-
-    if (strlen($apellido2) > 100) 
-
-    if ($nic == "" || strlen($nic) > 30) 
-
-    if ($email == "" || strlen($email) > 320 || !filter_var($email, FILTER_VALIDATE_EMAIL)) 
-
-    if ($password == "") 
-
 
     // Busca en usuarios en la tabla 
     // DONDE el nic o el email coincidan
