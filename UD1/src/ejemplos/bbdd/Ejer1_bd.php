@@ -1,76 +1,70 @@
 <?php
 
-//En conexion está todo lo relacionado con MySQL (aqui es donde se crea $pdo)
-//Y con esto lo conectamos con eso
-require "conexion.php";
-
-//Con esto leemos y validamos los datos una vez enviado
-//Por eso es  =="POST" es decir, cuando el usuario le haya dado al botón de registrarse
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-
-    //El trim sirve para quitar los espacios en blanco del principio y final 
-    //guardamos en la variable lo que le hemos escrito
-    $nombre = trim($_POST["nombre"]);
-    $apellido1 = trim($_POST["apellido1"]);
-    $apellido2 = trim($_POST["apellido2"]);
-    $nic = trim($_POST["nic"]);
-    $email = trim($_POST["email"]);
-    //No hay trim porque el espacio puede ser parte de la contraseña
-    $password = $_POST["password"];
-
-
-    // Busca en usuarios en la tabla 
-    // DONDE el nic o el email coincidan
-    //Los ? son espacios para los datos
-    $sql = "SELECT * FROM usuarios WHERE nic = ? OR email = ?";
-    //El prepare() es para preparar la consulta
-    $consulta = $pdo->prepare($sql);
-    // El execute sustituye el primer ? por $nic y el segundo por $email
-    $consulta->execute([$nic, $email]);
-
-// El fetch() coge una fila del resultado
-// Si coinciden los datos con unos registrados
-//Pero si no encuentra nada ya no entra en el if y devuelve un false
-    if ($consulta->fetch()) {
-        $errores[] = "El NIC o el correo ya están registrados.";
+function getConexion()
+{
+    //1º Tenemos que establecer la conexión entre PHP y la BD.
+    $dsn = "mysql:host=db;dbname=Ejer1_bd";
+    try {
+        $conexion = new PDO($dsn, "root", "root");
+    } catch (PDOException $e) {
+        echo "Error en la conexion con la BD.";
+        die();
     }
 
-    // Si no hay errores, guardar usuario
-    if (empty($errores)) {
-        //convierte la contraseña en un hash seguro
-        $hash = password_hash($password, PASSWORD_DEFAULT);
+    return $conexion;
+}
 
-        //Insertar en la base de datos 
-        $sql = "INSERT INTO usuarios (nombre, apellido1, apellido2, nic, email, password_hash)
-                VALUES (?, ?, ?, ?, ?, ?)";
+function addUsuario(string $nombre, string $apellido1, string $apellido2, string $email, string $nic, string $contra)
+{
 
-        //prepare() para preparar la base de datos
-        $consulta = $pdo->prepare($sql);
-        $consulta->execute([$nombre, $apellido1, $apellido2, $nic, $email, $hash]);
 
-       
-        exit;
+    $sql = "INSERT INTO usuarios( nombre, apellido1, apellido2, email, nic, contra) VALUES ('$nombre','$apellido1','$apellido2','$email','$nic','$contra')";
+    $conexion = getConexion();
+    echo "Consulta ejecutada: <br><span>$sql</span><br>";
+    try {
+        $filasAfectadas = $conexion->exec($sql);
+        echo "Se ha agregado $filasAfectadas cliente(s)<br>";
+    } catch (PDOException $th) {
+        echo "Algo ha fallado en la consulta.<br>";
     }
+
+    $conexion = null;
+}
+
+if ($_SERVER['REQUEST_METHOD'] == "POST") {
+    addUsuario($_POST['nombre'], $_POST['apellido1'], $_POST['apellido2'], $_POST['email'], $_POST['nic'], $_POST['contra']);
 }
 
 ?>
 
-<h1>Registro</h1>
+<!DOCTYPE html>
+<html lang="en">
 
-<a href="login.php">Iniciar sesión</a>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insertar usuario</title>
+</head>
 
-<?php foreach ($errores as $error): ?>
-    <p style="color:red"><?= $error ?></p>
-<?php endforeach; ?>
+<body>
+    <form action="" method="post">
+        <label for="nombre">Nombre</label>
+        <input type="text" name="nombre"><br>
+        <label for="apellido1">Apellido1</label>
+        <input type="text" name="apellido1"><br>
+        <label for="apellido2">Apellido2</label>
+        <input type="text" name="apellido2"><br>
+        <label for="email">email</label>
+        <input type="text" name="email"><br>
+        <label for="nic">Nic Usuario</label>
+        <input type="text" name="nic"><br>
+        <label for="contra">Contraseña</label>
+        <input type="text" name="contra"><br>
 
-<form method="post">
-    <input type="text" name="nombre" placeholder="Nombre" maxlength="60" required><br>
-    <input type="text" name="apellido1" placeholder="Primer apellido" maxlength="100" required><br>
-    <input type="text" name="apellido2" placeholder="Segundo apellido" maxlength="100"><br>
-    <input type="text" name="nic" placeholder="NIC" maxlength="30" required><br>
-    <input type="email" name="email" placeholder="Correo" maxlength="320" required><br>
-    <input type="password" name="password" placeholder="Contraseña" required><br>
-    <button>Registrarse</button>
-</form>
+        <button type="submit">Agregar</button>
+    </form>
+
+
+</body>
 
 
