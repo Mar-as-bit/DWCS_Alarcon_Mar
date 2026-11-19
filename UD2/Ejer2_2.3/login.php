@@ -6,6 +6,9 @@
     <title>Login</title>
 </head>
 <body>
+    <header>
+
+    </header>
     <fieldset>
         <form action="" method="post">
             <label for="nic">Nombre de usuario (nic)</label><br>
