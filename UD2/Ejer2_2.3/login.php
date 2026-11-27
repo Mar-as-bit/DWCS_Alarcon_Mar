@@ -1,3 +1,9 @@
+<?php
+session_start();
+include("funciones.php");
+if ()
+?>
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
